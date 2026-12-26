@@ -19,7 +19,7 @@ const api = createApi({
 
     searchUser: builder.query({
       query: (username) => ({
-        url: `user/search?name=${username}`,
+        url: `user/search?name=${encodeURIComponent(username.trim())}`,
 
         credentials: "include",
       }),
