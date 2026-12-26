@@ -10,32 +10,26 @@ import {
 import React, { memo } from 'react';
 import toast from 'react-hot-toast';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
 import useErrors from '../../../hooks/hook';
 import { useAcceptFriendRequestMutation, useGetNotificationQuery } from '../../redux/api/api';
 import { setisNotification } from '../../redux/reducer/misc';
 
 const NotificationDialog = ({ _id, accept }) => {
-  const navigate = useNavigate();
-
   const dispatch = useDispatch();
 
   const { isNotification } = useSelector((state) => state.misc);
 
 
   const { isLoading, data, error, isError } = useGetNotificationQuery()
+  const notifications = Array.isArray(data?.allRequests) ? data.allRequests : [];
 
   const [acceptRequest] = useAcceptFriendRequestMutation()
 
   const friendRequestHandler = async ({ _id, accept }) => {
     try {
 
-      const res = await acceptRequest({ requestId: _id, accept })
-    
-      if (res.data?.success) {
-       
-        toast.success("requset accepted")
-      } else toast.error(res.data?.message || "Something went wrong")
+      const res = await acceptRequest({ requestId: _id, accept }).unwrap();
+      toast.success(res.message || (accept ? "Friend request accepted" : "Friend request rejected"));
 
     } catch (error) {
       toast.error("Something went wrong")
@@ -92,8 +86,10 @@ const NotificationDialog = ({ _id, accept }) => {
           }
         }
       >
-        {data?.allRequests.length > 0 ? (
-          data?.allRequests?.map((item) => (
+        {isLoading ? (
+          <Typography color="gray" textAlign="center">Loading notifications…</Typography>
+        ) : notifications.length > 0 ? (
+          notifications.map((item) => (
             <NotificationItem key={item._id} {...item} handler={friendRequestHandler} />
           ))
         ) : (
