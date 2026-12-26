@@ -27,6 +27,7 @@
   align-items: center;
   display: flex;
 
+  background-color: #111;
   background-image: url("./2222222.png");
   background-repeat: no-repeat;
   background-size: cover;
